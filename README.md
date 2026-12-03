@@ -36,6 +36,35 @@ ficou de fora para respeitar o limite de 4 casos de uso (ver "Adaptações").
 - Java (POO, `java.sql`, `java.time`)
 - SQLite via JDBC (`org.xerial:sqlite-jdbc`)
 - Terminal (menu interativo)
+- JUnit 5 e Mockito para testes automatizados
+
+## Suíte de testes automatizados
+
+O projeto possui uma suíte de testes unitários e de regras de negócio desenvolvida para validar os
+fluxos críticos da aplicação nas camadas de **Model** e **Service**, cobrindo cenários positivos,
+fluxos de exceção e integridade de estado.
+
+### Escopo dos testes
+
+- **Validação de campos e prazos:** verificação de campos obrigatórios, datas inválidas e bloqueio
+  de operações com prazos vencidos.
+- **Regras operacionais:** compatibilidade entre carga e veículo, limites de capacidade e
+  disponibilidade de motoristas.
+- **Cálculos de precificação:** validação das regras de cálculo de frete e valores finais.
+- **Isolamento e persistência com mocks:** uso do Mockito para simular repositórios e transações,
+  garantindo que alterações sejam persistidas somente em cenários válidos e que nenhuma
+  modificação ocorra em caso de erro.
+
+### Estrutura dos testes
+
+```text
+src/test/java/
+├── model/     Testes unitários das entidades e regras intrínsecas de domínio
+└── service/   Testes dos fluxos de negócio, validações e repositórios simulados
+```
+
+Os testes são implementados com JUnit 5 e Mockito, permitindo validar comportamentos isolados sem
+depender diretamente do banco de dados.
 
 ## Versão do JDK
 
@@ -54,6 +83,9 @@ src/
 ├── service/     Regras de negócio e transações: um serviço por caso de uso
 ├── database/    ConexaoSQLite e InicializadorBanco (cria as tabelas)
 └── exception/   RegraNegocioException, PersistenciaException
+src/test/java/
+├── model/       Testes unitários das entidades e regras intrínsecas
+└── service/     Testes dos serviços e interações simuladas com repositórios
 lib/             Local do driver JDBC (não versionado)
 ```
 
