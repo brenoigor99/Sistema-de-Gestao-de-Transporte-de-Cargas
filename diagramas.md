@@ -1,13 +1,80 @@
-# Documentação dos Diagramas UML
+# Diagrama de Classes
 
-Abaixo estão os diagramas que modelam a arquitetura e o fluxo do **Sistema de Gestão de Transporte de Cargas**.
+```mermaid
+classDiagram
+    %% Classes Abstratas e Interfaces
+    class Pessoa {
+        <<abstract>>
+        +int id
+        +String nome
+        +String documento
+        +exibirDados()
+    }
+    class Veiculo {
+        <<abstract>>
+        +int id
+        +String placa
+        +String modelo
+        +double capacidadeKg
+        +double capacidadeM3
+        +getTipo()
+        +getCategoriaCnhExigida()
+    }
+    class EstrategiaPrecificacao {
+        <<interface>>
+        +calcular(SolicitacaoTransporte, double)
+        +getCodigo()
+    }
 
-## 1. Diagrama de Classes
-Este diagrama representa a modelagem das entidades do sistema, demonstrando os conceitos de Herança (com as classes `Veiculo` e `Pessoa`) e a Interface `EstrategiaPrecificacao`.
+    %% Heranças de Pessoa
+    Pessoa <|-- EmpresaContratante
+    Pessoa <|-- Motorista
 
-![Diagrama de Classes](./Diagramas/Diagrama_UML_LP_II.png)
+    %% Heranças de Veiculo
+    Veiculo <|-- Caminhao
+    Veiculo <|-- Carreta
+    Veiculo <|-- Van
 
-## 2. Diagrama de Sequência
-Representação do fluxo de execução das operações (Solicitar, Contratar, Planejar e Alocar), desde a interação do usuário no Menu CLI até a persistência no banco de dados SQLite.
+    %% Implementações de Interface
+    EstrategiaPrecificacao <|.. PrecificacaoPorPeso
+    EstrategiaPrecificacao <|.. PrecificacaoPorDistancia
+    EstrategiaPrecificacao <|.. PrecificacaoPorVolume
 
-![Diagrama de Sequência](./Diagramas/Diagrama_de_Sequencia_LP_II.png)
+    %% Entidades Principais
+    class SolicitacaoTransporte {
+        +int id
+        +String origem
+        +String destino
+        +gerarCotacao()
+    }
+    class Carga {
+        +String descricao
+        +TipoCarga tipo
+        +double pesoKg
+    }
+    class Cotacao {
+        +int id
+        +double distanciaKm
+        +aceitar()
+    }
+    class Contrato {
+        +String numero
+        +confirmar()
+    }
+    class OrdemTransporte {
+        +String numero
+        +planejar()
+    }
+    class Alocacao {
+        +LocalDateTime dataAlocacao
+        +confirmar()
+    }
+
+    %% Relacionamentos (Associações e Composições)
+    SolicitacaoTransporte *-- Carga : contém
+    SolicitacaoTransporte --> EmpresaContratante : solicitante
+    Cotacao --> SolicitacaoTransporte : refere-se a
+    Contrato --> Cotacao : gera
+    OrdemTransporte --> Contrato : pertence a
+    Alocacao --> Veiculo : aloca
+    Alocacao --> Motorista : aloca
